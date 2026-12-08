@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loksewa Quiz</title>
+
+  <!-- Mukta is a font made in Nepal. It supports English and Devanagari. -->
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top bar with the site name and the menu. Shown on every screen. -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" onclick="goHome()">
+        <span class="brand-mark">लो</span>
+        <span class="brand-name">लोकसेवा Quiz</span>
+      </button>
+
+      <nav class="nav">
+        <button id="nav-home" class="nav-btn active" onclick="goHome()">Subjects</button>
+        <button id="nav-guide" class="nav-btn" onclick="showScreen('guide')">Exam guide</button>
+        <button id="nav-resources" class="nav-btn" onclick="showScreen('resources')">Resources</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+
+    <!-- SCREEN 1: Home. The user picks a subject here. -->
+    <section id="home">
+
+      <div class="hero">
+        <p class="label">Lok Sewa exam practice</p>
+        <h1>Prepare for the Lok Sewa exam, one subject at a time.</h1>
+        <p class="hero-text">Read the study notes, test yourself with a timed quiz, and follow the official links to go deeper.</p>
+
+        <div class="facts">
+          <div class="fact"><span class="fact-number">4</span> subjects</div>
+          <div class="fact"><span class="fact-number">60</span> questions</div>
+          <div class="fact"><span class="fact-number">10</span> questions per round</div>
+          <div class="fact"><span class="fact-number">20</span> seconds each</div>
+        </div>
+      </div>
+
+      <!-- Mixed quiz: 10 random questions picked from all 60 -->
+      <div class="mixed-box">
+        <div>
+          <h3>Mixed quiz</h3>
+          <p>10 random questions picked from all 60, across every subject.</p>
+          <p class="best" id="best-mixed"></p>
+        </div>
+        <button class="btn btn-main" onclick="startQuiz('mixed')">Start mixed quiz</button>
+      </div>
+
+      <h2 class="section-title">Choose a subject</h2>
+
+      <div class="subjects">
+
+        <div class="subject">
+          <h3>Constitution of Nepal</h3>
+          <p>Parts, key Articles, fundamental rights, parliament, courts and constitutional bodies.</p>
+          <p class="best" id="best-constitution"></p>
+          <div class="subject-buttons">
+            <button class="btn btn-light" onclick="showStudy('constitution')">Study notes</button>
+            <button class="btn btn-main" onclick="startQuiz('constitution')">Start quiz</button>
+          </div>
+        </div>
+
+        <div class="subject">
+          <h3>Geography of Nepal</h3>
+          <p>Provinces, districts, mountains, rivers, lakes and national parks.</p>
+          <p class="best" id="best-geography"></p>
+          <div class="subject-buttons">
+            <button class="btn btn-light" onclick="showStudy('geography')">Study notes</button>
+            <button class="btn btn-main" onclick="startQuiz('geography')">Start quiz</button>
+          </div>
+        </div>
+
+        <div class="subject">
+          <h3>History of Nepal</h3>
+          <p>Unification, the Sugauli Treaty, the Rana rule and the road to a republic.</p>
+          <p class="best" id="best-history"></p>
+          <div class="subject-buttons">
+            <button class="btn btn-light" onclick="showStudy('history')">Study notes</button>
+            <button class="btn btn-main" onclick="startQuiz('history')">Start quiz</button>
+          </div>
+        </div>
+
+        <div class="subject">
+          <h3>General Knowledge</h3>
+          <p>National symbols, institutions, and Nepal's place in the world.</p>
+          <p class="best" id="best-gk"></p>
+          <div class="subject-buttons">
+            <button class="btn btn-light" onclick="showStudy('gk')">Study notes</button>
+            <button class="btn btn-main" onclick="startQuiz('gk')">Start quiz</button>
+          </div>
+        </div>
+
+      </div>
+
+      <h2 class="section-title">New to Lok Sewa?</h2>
+
+      <div class="help-row">
+        <div class="help-box">
+          <h3>Exam guide</h3>
+          <p>Posts, education and age rules, exam stages and how to apply online.</p>
+          <button class="btn btn-light" onclick="showScreen('guide')">Open the exam guide</button>
+        </div>
+        <div class="help-box">
+          <h3>Resources</h3>
+          <p>Official websites and further reading for every subject, in one place.</p>
+          <button class="btn btn-light" onclick="showScreen('resources')">See all resources</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: Study notes of one subject. -->
+    <section id="study" class="hidden">
+      <button class="back-link" onclick="goHome()">Back to subjects</button>
+      <p class="label">Study notes</p>
+      <h1 id="study-title"></h1>
+
+      <!-- script.js puts the notes and the links inside this box -->
+      <div id="study-content" class="stack"></div>
+
+      <button class="btn btn-main btn-wide" onclick="startQuiz(currentSubject)">Start the quiz on this subject</button>
+    </section>
+
+    <!-- SCREEN 3: Quiz. One question is shown at a time. -->
+    <section id="quiz" class="hidden">
+      <div class="card">
+        <p class="label" id="quiz-subject"></p>
+
+        <div class="quiz-top">
+          <span id="progress"></span>
+          <span class="timer"><span id="timer">20</span> sec</span>
+        </div>
+
+        <!-- The blue bar grows as the user moves through the quiz -->
+        <div class="bar"><div class="bar-fill" id="bar-fill"></div></div>
+
+        <h2 id="question-text"></h2>
+
+        <!-- script.js puts the four answer buttons inside this box -->
+        <div id="options"></div>
+
+        <button id="next-btn" class="btn btn-main btn-wide hidden" onclick="nextQuestion()">Next question</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: Result. Shows the score and the wrong answers. -->
+    <section id="result" class="hidden">
+      <div class="card">
+        <p class="label" id="result-subject"></p>
+        <p id="score-text" class="score"></p>
+        <p id="score-message" class="score-message"></p>
+
+        <div class="result-buttons">
+          <button class="btn btn-main" onclick="startQuiz(currentSubject)">Try again</button>
+          <button class="btn btn-light" onclick="showStudy(currentSubject)">Read study notes</button>
+          <button class="btn btn-light" onclick="goHome()">All subjects</button>
+        </div>
+
+        <!-- script.js lists the wrong answers inside this box -->
+        <div id="review"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: Exam guide. This screen is plain HTML, no JavaScript needed. -->
+    <section id="guide" class="hidden">
+      <p class="label">Exam guide</p>
+      <h1>How the Lok Sewa exam works</h1>
+      <p class="hero-text">A short guide for first-time candidates. Rules can change, so always confirm with the official vacancy notice.</p>
+
+      <div class="stack">
+
+        <div class="topic">
+          <h3>What is Lok Sewa Aayog?</h3>
+          <ul>
+            <li>Lok Sewa Aayog is the Public Service Commission (PSC) of Nepal.</li>
+            <li>It is a constitutional body under Part 23 of the Constitution of Nepal.</li>
+            <li>It was established on 2008 Asar 1 (15 June 1951).</li>
+            <li>Its main job is to select candidates for the civil service through fair, open competition.</li>
+            <li>Vacancy notices are published on the official website and in the Gorkhapatra national daily.</li>
+          </ul>
+        </div>
+
+        <div class="topic">
+          <h3>Main non-technical posts</h3>
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>Post</th>
+                  <th>Class</th>
+                  <th>Minimum education</th>
+                  <th>Age</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Kharidar</td>
+                  <td>Non-gazetted second class (Level 4)</td>
+                  <td>SEE / SLC</td>
+                  <td>18 to 35</td>
+                </tr>
+                <tr>
+                  <td>Nayab Subba</td>
+                  <td>Non-gazetted first class (Level 5)</td>
+                  <td>+2 or equivalent</td>
+                  <td>18 to 35</td>
+                </tr>
+                <tr>
+                  <td>Section Officer</td>
+                  <td>Gazetted third class</td>
+                  <td>Bachelor's degree</td>
+                  <td>21 to 35</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">The upper age limit is 40 for women and persons with disabilities. Serving civil servants have no upper age limit.</p>
+        </div>
+
+        <div class="topic">
+          <h3>Stages of the exam</h3>
+          <ol>
+            <li><strong>Pre-qualifying exam (first paper).</strong> Objective questions on general knowledge and general ability. You must pass it to sit the main exam.</li>
+            <li><strong>Main written exam.</strong> Longer written answers on governance, law and the subjects of your service.</li>
+            <li><strong>Final stage.</strong> An interview, and for some posts a skill test or group test as well.</li>
+          </ol>
+          <p class="note">The final merit list combines the written marks with the marks of the final stage.</p>
+        </div>
+
+        <div class="topic">
+          <h3>How to apply</h3>
+          <ol>
+            <li>Read the vacancy notice on <a href="https://psc.gov.np/" target="_blank" rel="noopener">psc.gov.np</a> and check that you meet the education and age rules.</li>
+            <li>Create an account on the online application system at <a href="https://psconline.psc.gov.np/" target="_blank" rel="noopener">psconline.psc.gov.np</a>.</li>
+            <li>Fill in the form and upload your photo, signature and certificates.</li>
+            <li>Pay the exam fee before the deadline.</li>
+            <li>Download your admit card and note the exam centre and date.</li>
+          </ol>
+        </div>
+
+        <div class="topic">
+          <h3>How to prepare</h3>
+          <ul>
+            <li>Download the syllabus of your post from the official website first. Study only what it lists.</li>
+            <li>Read the study notes on this site, then take the quiz of that subject.</li>
+            <li>Review every wrong answer before you try again.</li>
+            <li>Practise old question papers under a time limit.</li>
+            <li>Read a national newspaper every day for current affairs.</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <button class="btn btn-main btn-wide" onclick="goHome()">Start practising</button>
+    </section>
+
+    <!-- SCREEN 6: Resources. script.js fills this from the links in data.js. -->
+    <section id="resources" class="hidden">
+      <p class="label">Resources</p>
+      <h1>Official websites and further reading</h1>
+      <p class="hero-text">Every link opens in a new tab. Official government websites are the most reliable source for exam facts.</p>
+
+      <div id="resources-content" class="stack"></div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p><strong>लोकसेवा Quiz</strong> is a student practice project and is not connected to Lok Sewa Aayog.</p>
+    <p>Always check facts against the official syllabus at <a href="https://psc.gov.np/" target="_blank" rel="noopener">psc.gov.np</a>.</p>
+  </footer>
+
+  <!-- data.js must load first because script.js uses its content -->
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
