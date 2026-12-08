@@ -1,7 +1,7 @@
 # Loksewa Quiz
 
-**Name:** YOUR NAME
-**Student ID:** YOUR STUDENT ID
+**Name:**Bishal Bal 
+**University ID:** 2542153 
 
 ## About my project
 
